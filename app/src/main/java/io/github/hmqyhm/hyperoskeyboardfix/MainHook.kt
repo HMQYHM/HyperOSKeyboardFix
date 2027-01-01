@@ -11,11 +11,10 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage
 
 class MainHook : IXposedHookLoadPackage {
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
-        if (lpparam.packageName != "android" &&
-            lpparam.packageName != "com.android.systemui"
-        ) {
-            return
-        }
+        // Android 17 keeps the policy classes only in the system_server process.
+        // SystemUI has no hooks in this module; loading there only caused
+        // CONFIG_READ_FAILED because its Context does not match the system package.
+        if (lpparam.packageName != "android") return
         HookLog.i("MODULE_LOADED")
         try {
             val context = SystemProcessContext.obtain()
